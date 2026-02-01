@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/image")
+@RequestMapping("/image")
 public class FilterJobController {
 
     private final ConversionJobSupport jobSupport;

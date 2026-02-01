@@ -33,3 +33,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+
+### Agent ###
+task_plan.md
+notes.md
+log.md

@@ -14,8 +14,11 @@ spring:
   ai:
     mcp:
       server:
+        name: toolsworx
+        version: 0.0.1
         enabled: true
         protocol: STREAMABLE
+        instructions: "Extends toolsworx.com conversion tools to ai agents"
         type: SYNC
         streamable-http:
           mcp-endpoint: '/mcp'
@@ -23,6 +26,8 @@ spring:
 toolsworx:
   public-api-key: ${NEXT_PUBLIC_CONVERTER_API_KEY:02e2e7dd-84b1-42b3-87fb-6259199dbfd0}
   api-keys: ${TOOLSWORX_API_KEYS:}
+  turnstile:
+    secret: ${TURNSTILE_SECRET_KEY}
   currency:
     refresh-ms: 1800000
     base: USD
@@ -34,8 +39,41 @@ toolsworx:
       ids: bitcoin,ethereum,binancecoin,ripple,cardano,dogecoin,solana,tether,usd-coin,tron
   rate-limit:
     allow-unlimited: true
+  auth:
+    discovery:
+      metadata-path: /.well-known/oauth-protected-resource
+      resource-path: /mcp
+      realm: Toolsworx Backend
+      required-scope: toolsworx.mcp
+      resource-documentation: https://api.toolsworx.com/docs/mcp-auth
+      bearer-methods-supported:
+        - https://www.rfc-editor.org/rfc/rfc6750#section-2.1
+      audiences-supported: []
+      authorization-servers:
+        - issuer: https://securetoken.google.com/toolsworx-344a5
+          authorization-endpoint: https://accounts.google.com/o/oauth2/v2/auth
+          token-endpoint: https://oauth2.googleapis.com/token
+          jwks-uri: https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com
+          scopes-supported:
+            - openid
+            - email
+            - profile
+          grant-types-supported:
+            - authorization_code
+            - refresh_token
+          response-types-supported:
+            - code
+          token-endpoint-auth-methods-supported:
+            - client_secret_basic
+          subject-types-supported:
+            - public
+          claims-supported:
+            - sub
+            - email
+            - email_verified
 firebase:
   service-account-path: /opt/app/.env/toolsworx-344a5-firebase-adminsdk-fbsvc-adde63d253.json
+  project-id: ${FIREBASE_PROJECT_ID:toolsworx-344a5}
 
 management:
   endpoints:

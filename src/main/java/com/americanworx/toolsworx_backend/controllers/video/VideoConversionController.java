@@ -1,5 +1,6 @@
 package com.americanworx.toolsworx_backend.controllers.video;
 
+import com.americanworx.toolsworx_backend.domain.conversion.ConversionCategory;
 import com.americanworx.toolsworx_backend.services.ratelimiter.RateLimiterService;
 import com.americanworx.toolsworx_backend.services.videoconversion.VideoConversionService;
 import com.americanworx.toolsworx_backend.services.videoconversion.VideoFormat;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -53,7 +56,8 @@ public class VideoConversionController {
     }
 
     private void enforceRateLimit(String apiKey) {
-        if (!rateLimiterService.tryAcquire(resolveClientKey(), apiKey)) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!rateLimiterService.tryAcquire(resolveClientKey(), ConversionCategory.VIDEO, authentication, apiKey)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "rate limit exceeded");
         }
     }

@@ -10,6 +10,7 @@ import com.americanworx.toolsworx_backend.services.imageconversion.ImageConversi
 import com.americanworx.toolsworx_backend.services.imageconversion.ImageFormat;
 import com.americanworx.toolsworx_backend.services.videoconversion.VideoConversionService;
 import com.americanworx.toolsworx_backend.services.videoconversion.VideoFormat;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -40,6 +41,7 @@ public class McpConversionService {
         this.imageConversionService = imageConversionService;
     }
 
+    @PreAuthorize("isAuthenticated()")
     public ConversionResult convertDocument(ConversionRequest request) {
         DocumentFormat sourceFormat = DocumentFormat.fromExtension(toSanitizedExtension(request.sourceType()))
                 .orElseThrow(() -> new IllegalArgumentException("unsupported document source: " + request.sourceType()));
@@ -56,6 +58,7 @@ public class McpConversionService {
         }
     }
 
+    @PreAuthorize("isAuthenticated()")
     public ConversionResult convertAudio(ConversionRequest request) {
         AudioFormat sourceFormat = AudioFormat.fromExtension(toSanitizedExtension(request.sourceType()))
                 .orElseThrow(() -> new IllegalArgumentException("unsupported audio source: " + request.sourceType()));
@@ -72,6 +75,7 @@ public class McpConversionService {
         }
     }
 
+    @PreAuthorize("isAuthenticated()")
     public ConversionResult convertVideo(ConversionRequest request) {
         VideoFormat sourceFormat = VideoFormat.fromExtension(toSanitizedExtension(request.sourceType()))
                 .orElseThrow(() -> new IllegalArgumentException("unsupported video source: " + request.sourceType()));
@@ -88,6 +92,7 @@ public class McpConversionService {
         }
     }
 
+    @PreAuthorize("isAuthenticated()")
     public ConversionResult convertImage(ConversionRequest request) {
         ImageFormat sourceFormat = ImageFormat.fromExtension(toSanitizedExtension(request.sourceType()))
                 .orElseThrow(() -> new IllegalArgumentException("unsupported image source: " + request.sourceType()));

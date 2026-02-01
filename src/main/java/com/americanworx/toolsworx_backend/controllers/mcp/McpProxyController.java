@@ -16,7 +16,7 @@ import java.io.IOException;
  */
 @CrossOrigin(origins = "https://toolsworx.com,https://www.toolsworx.com,http://localhost:3000", maxAge = 3600)
 @RestController
-@RequestMapping("/api/mcp")
+@RequestMapping("/mcp")
 public class McpProxyController {
 
     private static final Logger logger = LoggerFactory.getLogger(McpProxyController.class);

@@ -1,5 +1,6 @@
 package com.americanworx.toolsworx_backend.services.firebase;
 
+import com.americanworx.toolsworx_backend.domain.ConversionJobPayload;
 import com.americanworx.toolsworx_backend.domain.conversion.ConversionJob;
 import com.google.api.core.ApiFuture;
 import com.google.auth.oauth2.GoogleCredentials;
@@ -19,8 +20,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -53,22 +52,11 @@ public class FirebaseService {
         if (firestore == null) {
             return;
         }
-        Map<String, Object> payload = new HashMap<>();
-        payload.put("jobId", job.getId());
-        payload.put("type", job.getType().name());
-        payload.put("status", job.getStatus().name());
-        payload.put("sourceType", job.getSourceType());
-        payload.put("targetType", job.getTargetType());
-        payload.put("originalFileName", job.getOriginalFileName());
-        payload.put("outputPath", job.getOutputPath());
-        payload.put("errorMessage", job.getErrorMessage());
-        payload.put("progress", job.getProgress());
-        payload.put("createdAt", job.getCreatedAt() == null ? null : job.getCreatedAt().toString());
-        payload.put("updatedAt", job.getUpdatedAt() == null ? null : job.getUpdatedAt().toString());
+        ConversionJobPayload payload = ConversionJobPayload.from(job);
         try {
             firestore.collection("conversionJobs")
-                    .document(job.getId())
-                    .set(payload, SetOptions.merge());
+                    .document(payload.jobId())
+                    .set(payload.toMap(), SetOptions.merge());
         } catch (RuntimeException ex) {
             logger.warn("Failed to sync job {} with Firestore: {}", job.getId(), ex.getMessage());
         }
@@ -82,8 +70,9 @@ public class FirebaseService {
         if (firestore == null) {
             return false;
         }
+        String trimmedKey = apiKey.trim();
         try {
-            ApiFuture<DocumentSnapshot> future = firestore.collection("apiKeys").document(apiKey.trim()).get();
+            ApiFuture<DocumentSnapshot> future = firestore.collection("apiKeys").document(trimmedKey).get();
             DocumentSnapshot snapshot = future.get();
             if (!snapshot.exists()) {
                 return false;

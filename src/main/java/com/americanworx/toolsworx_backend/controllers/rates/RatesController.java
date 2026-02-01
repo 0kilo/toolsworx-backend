@@ -20,7 +20,7 @@ import java.util.Map;
 @CrossOrigin(origins = "https://toolsworx.com,https://www.toolsworx.com,http://localhost:3000", maxAge = 3600)
 
 @RestController
-@RequestMapping("/api/rates")
+@RequestMapping("/rates")
 public class RatesController {
     private static final Logger logger = LoggerFactory.getLogger(RatesController.class);
 

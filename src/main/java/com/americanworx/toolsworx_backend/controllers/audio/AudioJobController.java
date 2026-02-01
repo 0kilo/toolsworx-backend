@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/audio")
 public class AudioJobController {
 
     private final ConversionJobSupport jobSupport;
@@ -21,12 +21,12 @@ public class AudioJobController {
         this.jobSupport = jobSupport;
     }
 
-    @GetMapping("/audio/status/{jobId}")
+    @GetMapping("/status/{jobId}")
     public ApiStatusResponse audioStatus(@PathVariable String jobId) {
-        return jobSupport.statusResponse(jobId, ConversionJobType.AUDIO, "/api/audio/download/" + jobId);
+        return jobSupport.statusResponse(jobId, ConversionJobType.AUDIO, "/audio/download/" + jobId);
     }
 
-    @GetMapping("/audio/download/{jobId}")
+    @GetMapping("/download/{jobId}")
     public ResponseEntity<FileSystemResource> downloadAudio(@PathVariable String jobId) {
         return jobSupport.streamJobResult(jobId, ConversionJobType.AUDIO);
     }

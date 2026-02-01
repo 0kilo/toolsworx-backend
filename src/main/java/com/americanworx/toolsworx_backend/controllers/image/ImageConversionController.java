@@ -1,5 +1,6 @@
 package com.americanworx.toolsworx_backend.controllers.image;
 
+import com.americanworx.toolsworx_backend.domain.conversion.ConversionCategory;
 import com.americanworx.toolsworx_backend.services.imageconversion.ImageConversionService;
 import com.americanworx.toolsworx_backend.services.imageconversion.ImageFormat;
 import com.americanworx.toolsworx_backend.services.ratelimiter.RateLimiterService;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -23,7 +26,7 @@ import java.nio.file.Path;
 @CrossOrigin(origins = "https://toolsworx.com,https://www.toolsworx.com,http://localhost:3000", maxAge = 3600)
 
 @RestController
-@RequestMapping("/api/image")
+@RequestMapping("/image")
 public class ImageConversionController {
     private static final Logger logger = LoggerFactory.getLogger(ImageConversionController.class);
     @Autowired
@@ -54,7 +57,8 @@ public class ImageConversionController {
     }
 
     private void enforceRateLimit(String apiKey) {
-        if (!rateLimiterService.tryAcquire(resolveClientKey(), apiKey)) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!rateLimiterService.tryAcquire(resolveClientKey(), ConversionCategory.IMAGE, authentication, apiKey)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "rate limit exceeded");
         }
     }

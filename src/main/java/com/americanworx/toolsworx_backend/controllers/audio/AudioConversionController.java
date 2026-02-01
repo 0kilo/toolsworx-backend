@@ -1,5 +1,6 @@
 package com.americanworx.toolsworx_backend.controllers.audio;
 
+import com.americanworx.toolsworx_backend.domain.conversion.ConversionCategory;
 import com.americanworx.toolsworx_backend.services.audioconversion.AudioConversionService;
 import com.americanworx.toolsworx_backend.services.audioconversion.AudioFormat;
 import com.americanworx.toolsworx_backend.services.ratelimiter.RateLimiterService;
@@ -9,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -22,7 +25,7 @@ import java.nio.file.Path;
 
 @CrossOrigin(origins = "https://toolsworx.com,https://www.toolsworx.com,http://localhost:3000", maxAge = 3600)
 @RestController
-@RequestMapping("/api/audio")
+@RequestMapping("/audio")
 public class AudioConversionController {
     private static final Logger logger = LoggerFactory.getLogger(AudioConversionController.class);
 
@@ -57,7 +60,8 @@ public class AudioConversionController {
     }
 
     private void enforceRateLimit(String apiKey) {
-        if (!rateLimiterService.tryAcquire(resolveClientKey(), apiKey)) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!rateLimiterService.tryAcquire(resolveClientKey(), ConversionCategory.AUDIO, authentication, apiKey)) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "rate limit exceeded");
         }
     }

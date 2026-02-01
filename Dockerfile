@@ -14,15 +14,15 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
-    apt-get install -y ca-certificates curl gnupg && \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg && \
     curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
-    apt-get install -y \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
       nodejs \
-      libreoffice \
+      libreoffice-core \
       libreoffice-writer \
       libreoffice-calc \
       libreoffice-draw \
-      libreoffice-common \
       poppler-utils \
       p7zip-full \
       ffmpeg \
@@ -40,6 +40,7 @@ RUN apt-get update && \
       libxext6 \
       libgcrypt20 \
       openjdk-21-jre-headless && \
+    apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /opt/app/.env

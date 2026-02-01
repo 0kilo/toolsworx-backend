@@ -16,7 +16,8 @@ public class WebConfig {
     private static final String[] ALLOWED_ORIGINS = {
             "https://toolsworx.com",
             "https://www.toolsworx.com",
-            "http://localhost:3000"
+            // "http://localhost:3000",
+            // "http://localhost:6274"
     };
 
     @Bean
