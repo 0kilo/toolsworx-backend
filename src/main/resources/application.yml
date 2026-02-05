@@ -1,3 +1,9 @@
+logging:
+  file:
+    name: logs/toolsworx-backend.log
+  level:
+    root: INFO
+
 spring:
   datasource:
     url: jdbc:h2:mem:toolsworx;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
@@ -24,6 +30,7 @@ spring:
           mcp-endpoint: '/mcp'
 
 toolsworx:
+  base-url: http://localhost:8080
   public-api-key: ${NEXT_PUBLIC_CONVERTER_API_KEY:02e2e7dd-84b1-42b3-87fb-6259199dbfd0}
   api-keys: ${TOOLSWORX_API_KEYS:}
   turnstile:
@@ -38,7 +45,7 @@ toolsworx:
       url: https://api.coingecko.com/api/v3/simple/price
       ids: bitcoin,ethereum,binancecoin,ripple,cardano,dogecoin,solana,tether,usd-coin,tron
   rate-limit:
-    allow-unlimited: true
+    allow-unlimited: false
   auth:
     discovery:
       metadata-path: /.well-known/oauth-protected-resource
@@ -72,7 +79,8 @@ toolsworx:
             - email
             - email_verified
 firebase:
-  service-account-path: /opt/app/.env/toolsworx-344a5-firebase-adminsdk-fbsvc-adde63d253.json
+  service-account-path: .env/toolsworx-344a5-firebase-adminsdk-fbsvc-adde63d253.json
+  # service-account-path: /opt/app/.env/toolsworx-344a5-firebase-adminsdk-fbsvc-adde63d253.json
   project-id: ${FIREBASE_PROJECT_ID:toolsworx-344a5}
 
 management:

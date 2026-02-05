@@ -42,16 +42,29 @@
 		<dependency>
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
-		</dependency>
+		</dependency>		
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
-		<dependency>
+		<!-- Source: https://mvnrepository.com/artifact/org.springaicommunity/mcp-server-security -->
+		<!-- <dependency>
+				<groupId>org.springaicommunity</groupId>
+				<artifactId>mcp-server-security</artifactId>
+				<version>0.1.1</version>
+				<scope>compile</scope>
+		</dependency> -->
+		<!-- <dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+		</dependency> -->
+		<!-- Source: https://mvnrepository.com/artifact/com.auth0/mvc-auth-commons -->
+		<dependency>
+				<groupId>com.auth0</groupId>
+				<artifactId>mvc-auth-commons</artifactId>
+				<version>1.11.1</version>
+				<scope>compile</scope>
 		</dependency>
-
 		<dependency>
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>

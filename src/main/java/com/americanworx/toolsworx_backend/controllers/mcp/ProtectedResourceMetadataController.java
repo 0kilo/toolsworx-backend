@@ -24,7 +24,7 @@ public class ProtectedResourceMetadataController {
         this.discoveryProperties = discoveryProperties;
     }
 
-    @GetMapping
+    @GetMapping("/**")
     public ProtectedResourceMetadata discovery(HttpServletRequest request) {
         return metadataService.metadata(request);
     }
@@ -33,4 +33,5 @@ public class ProtectedResourceMetadataController {
     public ProtectedResourceMetadata discoveryForMcp(HttpServletRequest request) {
         return metadataService.metadata(request, discoveryProperties.getResourcePath());
     }
+
 }

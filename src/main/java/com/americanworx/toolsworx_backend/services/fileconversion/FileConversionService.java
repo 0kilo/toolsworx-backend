@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
@@ -196,6 +197,11 @@ public class FileConversionService {
 
     public Path convertPdfToEpub(Path source, Path target) throws IOException {
         return convert(DocumentFormat.PDF, DocumentFormat.EPUB, source, target);
+    }
+
+    public String encodeFileToBase64(Path source) throws IOException {
+        byte[] bytes = Files.readAllBytes(source);
+        return Base64.getEncoder().encodeToString(bytes);
     }
 
     public Path convert(DocumentFormat sourceFormat, DocumentFormat targetFormat, Path source, Path target) throws IOException {

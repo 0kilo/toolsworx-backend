@@ -1,5 +1,7 @@
 package com.americanworx.toolsworx_backend.services.firebase;
 
+import com.americanworx.toolsworx_backend.domain.ApiKeyPayload;
+import com.americanworx.toolsworx_backend.domain.ApiKeyRecord;
 import com.americanworx.toolsworx_backend.domain.ConversionJobPayload;
 import com.americanworx.toolsworx_backend.domain.conversion.ConversionJob;
 import com.google.api.core.ApiFuture;
@@ -18,8 +20,11 @@ import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Optional;
 
 @Service
@@ -66,28 +71,61 @@ public class FirebaseService {
         if (!StringUtils.hasText(apiKey)) {
             return false;
         }
-        Firestore firestore = getFirestore();
-        if (firestore == null) {
+        Optional<ApiKeyPayload> parsed = ApiKeyPayload.parse(apiKey);
+        if (parsed.isEmpty()) {
             return false;
         }
-        String trimmedKey = apiKey.trim();
+        ApiKeyPayload payload = parsed.get();
+        return findApiKeyRecord(payload.getPublicId())
+                .filter(ApiKeyRecord::isActive)
+                .filter(record -> StringUtils.hasText(record.getSecretHash()))
+                .map(record -> hashSecret(payload.getSecret()).equalsIgnoreCase(record.getSecretHash()))
+                .orElse(false);
+    }
+
+    public Optional<ApiKeyRecord> findApiKeyRecord(String keyId) {
+        if (!StringUtils.hasText(keyId)) {
+            return Optional.empty();
+        }
+        Firestore firestore = getFirestore();
+        if (firestore == null) {
+            return Optional.empty();
+        }
         try {
-            ApiFuture<DocumentSnapshot> future = firestore.collection("apiKeys").document(trimmedKey).get();
-            DocumentSnapshot snapshot = future.get();
+            DocumentSnapshot snapshot = firestore.collection("apiKeys").document(keyId.trim()).get().get();
             if (!snapshot.exists()) {
-                return false;
+                return Optional.empty();
             }
-            Boolean enabled = snapshot.getBoolean("enabled");
-            return enabled == null || enabled;
+            return Optional.of(ApiKeyRecord.from(keyId.trim(), snapshot.getData()));
         } catch (Exception ex) {
-            logger.warn("Unable to verify API key {} in Firestore: {}", apiKey, ex.getMessage());
-            return false;
+            logger.warn("Unable to load API key record {}: {}", keyId, ex.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private String hashSecret(String secret) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hashed = digest.digest(secret.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder(hashed.length * 2);
+            for (byte b : hashed) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 is not available", ex);
         }
     }
 
     private synchronized FirebaseApp ensureInitialized() throws IOException {
         if (firebaseApp != null) {
             return firebaseApp;
+        }
+        try {
+            firebaseApp = FirebaseApp.getInstance();
+            return firebaseApp;
+        } catch (IllegalStateException ignored) {
+            // fall through to initialize new app
         }
         FirebaseOptions.Builder builder = FirebaseOptions.builder();
         Optional<Path> credentials = resolveCredentialsPath();

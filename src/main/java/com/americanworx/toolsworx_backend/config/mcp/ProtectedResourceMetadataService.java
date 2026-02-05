@@ -106,6 +106,10 @@ public class ProtectedResourceMetadataService {
                 List.of("sub", "email", "email_verified"));
     }
 
+    public List<AuthorizationServerMetadata> getAuthorizationServers() {
+        return authorizationServers;
+    }
+
     private String baseUrl(HttpServletRequest request) {
         return ServletUriComponentsBuilder.fromRequestUri(request)
                 .replacePath(null)

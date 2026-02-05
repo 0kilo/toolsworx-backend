@@ -10,7 +10,9 @@ import org.springframework.util.StringUtils;
 
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+// import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+
+// import org.springaicommunity.mcp.security.server.apikey.authentication.ApiKeyAuthenticationToken;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -124,7 +126,7 @@ public class RateLimiterService {
         if (authentication instanceof AnonymousAuthenticationToken) {
             return false;
         }
-        return authentication instanceof JwtAuthenticationToken;
+        return true;
     }
 
     private Set<String> parseKeys(String apiKeys) {
